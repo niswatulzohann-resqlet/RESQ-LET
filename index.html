@@ -1,0 +1,1939 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RESQ-LET — Sistem Kecemasan OKU</title>
+  <style>
+    /* 1. Tetapan warna & tipografi bersih (Minimalis) */
+    :root {
+      --navy: #0B1E33;
+      --teal: #0F6E66;
+      --teal-light: #E6F4F1;
+      --bg-cream: #F9F8F4;
+      --card-white: #FFFFFF;
+      --danger: #C83E2B;
+      --text-dark: #142230;
+      --text-muted: #5A6877;
+      --border: #E2E8F0;
+      --shadow-sm: 0 2px 10px rgba(11, 30, 51, 0.04);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      background-color: #E2E6EC;
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+      color: var(--text-dark);
+    }
+
+    /* 2. Bingkai paparan telefon pintar */
+    .phone-frame {
+      width: 100%;
+      max-width: 420px;
+      background-color: var(--bg-cream);
+      min-height: 100vh;
+      box-shadow: 0 12px 36px rgba(11, 30, 51, 0.14);
+      position: relative;
+      overflow-x: hidden;
+      padding-bottom: 34px;
+    }
+
+    /* 3. Kawalan pertukaran muka surat */
+    .page {
+      display: none;
+      padding: 18px;
+      animation: fadeIn 0.22s ease-out;
+    }
+
+    .page.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(5px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* 4. Bar atas (Top Header) */
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 18px;
+    }
+
+    .brand-title {
+      font-weight: 800;
+      font-size: 16px;
+      letter-spacing: 0.8px;
+      color: var(--navy);
+    }
+
+    .nav-btn, .lang-btn {
+      background: var(--card-white);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 6px 11px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--navy);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .nav-btn:hover, .lang-btn:hover {
+      border-color: var(--teal);
+      color: var(--teal);
+    }
+
+    /* 5. Kad & Butang Standard */
+    .card {
+      background: var(--card-white);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .btn-primary {
+      width: 100%;
+      background-color: var(--teal);
+      color: white;
+      border: none;
+      border-radius: 12px;
+      padding: 14px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 8px;
+      transition: opacity 0.15s;
+    }
+
+    .btn-primary:hover { opacity: 0.94; }
+
+    .btn-outline {
+      width: 100%;
+      background-color: var(--card-white);
+      color: var(--navy);
+      border: 1.5px solid var(--navy);
+      border-radius: 12px;
+      padding: 13px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 10px;
+      transition: background 0.15s;
+    }
+
+    .btn-outline:hover { background-color: #F1F5F9; }
+
+    .btn-danger {
+      width: 100%;
+      background-color: var(--danger);
+      color: white;
+      border: none;
+      border-radius: 12px;
+      padding: 14px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      display: block;
+      text-align: center;
+      text-decoration: none;
+      margin-top: 14px;
+    }
+
+    /* --- SKRIN 1: LOGIN / HELPER --- */
+    .hero-box {
+      background: linear-gradient(145deg, var(--navy) 0%, #133152 100%);
+      color: white;
+      border-radius: 20px;
+      padding: 28px 20px;
+      text-align: center;
+      margin-bottom: 18px;
+      box-shadow: 0 8px 20px rgba(11, 30, 51, 0.15);
+    }
+
+    .qr-badge-icon {
+      width: 56px;
+      height: 56px;
+      background-color: var(--teal);
+      border-radius: 16px;
+      margin: 0 auto 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+    }
+
+    .pill-row {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .pill {
+      background: rgba(255, 255, 255, 0.14);
+      padding: 4px 11px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .role-badge-bar {
+      display: inline-block;
+      background: var(--teal-light);
+      color: var(--teal);
+      font-size: 11px;
+      font-weight: 800;
+      padding: 5px 11px;
+      border-radius: 20px;
+      margin-bottom: 8px;
+    }
+
+    .error-banner {
+      display: none;
+      background-color: #FEE2E2;
+      border: 1px solid #F87171;
+      color: #991B1B;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 10px 12px;
+      border-radius: 10px;
+      margin-bottom: 12px;
+    }
+
+    .success-banner {
+      display: none;
+      background-color: #DCFCE7;
+      border: 1px solid #4ADE80;
+      color: #166534;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 10px 12px;
+      border-radius: 10px;
+      margin-bottom: 12px;
+    }
+
+    .input-group { margin-bottom: 12px; }
+
+    .input-group label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--navy);
+      margin-bottom: 5px;
+    }
+
+    .input-group input,
+    .input-group select,
+    .input-group textarea {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 14px;
+      background: white;
+      color: var(--text-dark);
+    }
+
+    .input-group textarea {
+      resize: vertical;
+      min-height: 68px;
+    }
+
+    .two-col-inputs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .link-center {
+      display: block;
+      text-align: center;
+      color: var(--teal);
+      font-size: 13px;
+      font-weight: 700;
+      margin: 12px 0;
+      text-decoration: none;
+    }
+
+    .emergency-text-link {
+      display: block;
+      text-align: center;
+      color: var(--danger);
+      font-weight: 700;
+      font-size: 14px;
+      margin-top: 14px;
+      text-decoration: none;
+    }
+
+    /* --- SKRIN 2: MENU UTAMA --- */
+    .menu-item {
+      background: var(--card-white);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 16px;
+      margin-bottom: 11px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      box-shadow: var(--shadow-sm);
+      transition: all 0.15s;
+    }
+
+    .menu-item:hover {
+      background-color: var(--teal-light);
+      border-color: var(--teal);
+      transform: translateY(-1px);
+    }
+
+    .menu-left {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+    }
+
+    .menu-icon-box {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background-color: var(--teal-light);
+      color: var(--teal);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+
+    .menu-item-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--navy);
+    }
+
+    .menu-item-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .menu-arrow {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--teal);
+    }
+
+    /* --- SKRIN 3: PROFIL & KOD QR GELANG --- */
+    .avatar-circle {
+      width: 74px;
+      height: 74px;
+      border-radius: 50%;
+      background-color: var(--teal-light);
+      border: 3px solid var(--teal);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 32px;
+      margin: 0 auto 10px;
+    }
+
+    .qr-wristband-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--navy);
+      color: white;
+      border-radius: 16px;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+    }
+
+    .qr-box-svg {
+      width: 62px;
+      height: 62px;
+      background: white;
+      padding: 5px;
+      border-radius: 10px;
+      flex-shrink: 0;
+    }
+
+    .info-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+      gap: 10px;
+    }
+
+    .info-row:last-child { border-bottom: none; }
+    .info-label { color: var(--text-muted); font-weight: 600; width: 38%; }
+    .info-val { color: var(--navy); font-weight: 700; width: 62%; text-align: right; line-height: 1.35; }
+
+    .badge-primary {
+      background: var(--teal-light);
+      color: var(--teal);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 6px;
+    }
+
+    .call-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--teal-light);
+      color: var(--teal);
+      padding: 11px 14px;
+      border-radius: 11px;
+      font-weight: 800;
+      font-size: 15px;
+      text-decoration: none;
+      margin: 10px 0;
+    }
+
+    .call-box:hover { background: #D1EDE7; }
+
+    /* --- SKRIN 5: COMMUNICATION TOOLS & AI SIGN AVATAR --- */
+    .big-screen-box {
+      background: var(--navy);
+      color: white;
+      border-radius: 18px;
+      padding: 18px 16px;
+      text-align: center;
+      margin-bottom: 14px;
+    }
+
+    .voice-action-row {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      margin-top: 12px;
+      flex-wrap: wrap;
+    }
+
+    .btn-voice-tool {
+      background: var(--teal);
+      color: white;
+      border: none;
+      border-radius: 20px;
+      padding: 8px 14px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .btn-voice-mic {
+      background: #E11D48;
+      color: white;
+      border: none;
+      border-radius: 20px;
+      padding: 8px 14px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .btn-voice-mic.listening {
+      animation: pulseMic 1s infinite;
+      background: #BE123C;
+    }
+
+    @keyframes pulseMic {
+      0% { box-shadow: 0 0 0 0 rgba(225, 29, 72, 0.6); }
+      70% { box-shadow: 0 0 0 10px rgba(225, 29, 72, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(225, 29, 72, 0); }
+    }
+
+    /* Pentas Avatar AI Bahasa Isyarat (BIM) */
+    .ai-avatar-stage {
+      background: #F0FDF9;
+      border: 1.5px solid var(--teal);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 14px;
+      text-align: center;
+    }
+
+    .avatar-canvas-wrap {
+      background: linear-gradient(180deg, #E6F4F1 0%, #FFFFFF 100%);
+      border: 1px solid #CBD5E1;
+      border-radius: 14px;
+      margin: 10px 0;
+      padding: 6px;
+      position: relative;
+    }
+
+    #bim-avatar-canvas {
+      width: 100%;
+      height: 235px;
+      display: block;
+    }
+
+    .sign-pill-row {
+      display: flex;
+      gap: 6px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+
+    .sign-chip {
+      background: white;
+      border: 1.5px solid var(--border);
+      color: var(--navy);
+      border-radius: 20px;
+      padding: 5px 11px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .sign-chip.active {
+      background: var(--navy);
+      color: white;
+      border-color: var(--navy);
+    }
+
+    .phrase-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .phrase-btn {
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--navy);
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.15s;
+    }
+
+    .phrase-btn:hover {
+      border-color: var(--teal);
+      background: var(--teal-light);
+    }
+
+    .oku-reply-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .reply-btn {
+      padding: 14px 8px;
+      border-radius: 12px;
+      border: none;
+      font-weight: 800;
+      font-size: 14px;
+      cursor: pointer;
+      transition: transform 0.1s;
+    }
+
+    .reply-btn:active {
+      transform: scale(0.97);
+    }
+
+    .body-part-panel {
+      display: none;
+      background: #FFFBEB;
+      border: 1px solid #FCD34D;
+      border-radius: 12px;
+      padding: 12px;
+      margin-top: 10px;
+    }
+
+    .body-part-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .body-part-btn {
+      background: white;
+      border: 1px solid #F59E0B;
+      color: #92400E;
+      border-radius: 8px;
+      padding: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .live-reply-status {
+      display: none;
+      background: #F0FDF4;
+      border: 1.5px solid #22C55E;
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-top: 12px;
+      color: #14532D;
+      font-size: 13px;
+    }
+
+    /* --- SKRIN 7: PETA LOKASI --- */
+    .map-mock {
+      background: #DDE8E5;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      height: 165px;
+      position: relative;
+      margin-bottom: 14px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="phone-frame" id="app">
+
+    <!-- ==================== SKRIN 1: LOG IN / HELPER ==================== -->
+    <section id="page-login" class="page active">
+      <div class="hero-box">
+        <div class="qr-badge-icon">⌚</div>
+        <h2 style="font-size: 20px; line-height: 1.3;">Your safety info, ready when it matters.</h2>
+        <p style="font-size: 13px; color: #CBD5E1; margin-top: 6px;">
+          Sign in to manage your RESQ-LET emergency profile.
+        </p>
+        <div class="pill-row">
+          <span class="pill">Private</span>
+          <span class="pill">Secure</span>
+          <span class="pill">Works offline</span>
+        </div>
+      </div>
+
+      <div id="login-error" class="error-banner"></div>
+
+      <div class="input-group">
+        <label for="username">Username</label>
+        <input type="text" id="username" placeholder="Enter your username (e.g. adam_oku)" />
+      </div>
+
+      <div class="input-group">
+        <label for="password">Password</label>
+        <input type="password" id="password" placeholder="Enter your password" />
+      </div>
+
+      <button class="btn-primary" onclick="loginUser()">Log in</button>
+
+      <a href="#" class="link-center" onclick="alert('Reset link sent to registered caregiver email.')">Forgot password?</a>
+
+      <button class="btn-outline" onclick="loginAsHelper()">
+        🚑 I am a helper: see emergency info
+      </button>
+
+      <a href="tel:999" class="emergency-text-link">In an emergency, call 999</a>
+    </section>
+
+    <!-- ==================== SKRIN 2: MENU UTAMA ==================== -->
+    <section id="page-menu" class="page">
+      <div class="topbar">
+        <button class="nav-btn" onclick="logoutUser()" data-i18n="logout">Log out</button>
+        <span class="brand-title">RESQ-LET</span>
+        <button class="lang-btn" onclick="toggleLanguage()">BM | EN</button>
+      </div>
+
+      <div style="margin-bottom: 16px;">
+        <span id="active-role-badge" class="role-badge-bar">👤 User Account — adam_oku</span>
+        <h2 id="menu-greeting" style="font-size: 22px; color: var(--navy);">Hello, Adam</h2>
+        <p id="menu-subgreeting" style="font-size: 13px; color: var(--text-muted);" data-i18n="menuSub">What do you need?</p>
+      </div>
+
+      <div class="menu-item" onclick="goToPage('page-profile')">
+        <div class="menu-left">
+          <div class="menu-icon-box">🪪</div>
+          <div>
+            <div class="menu-item-title" data-i18n="menuProfile">Profile</div>
+            <div class="menu-item-sub" data-i18n="menuProfileSub">Personal & OKU card details</div>
+          </div>
+        </div>
+        <span class="menu-arrow">></span>
+      </div>
+
+      <div class="menu-item" onclick="goToPage('page-contact')">
+        <div class="menu-left">
+          <div class="menu-icon-box">📞</div>
+          <div>
+            <div class="menu-item-title" data-i18n="menuContact">Emergency contact</div>
+            <div class="menu-item-sub" data-i18n="menuContactSub">Call guardian or family</div>
+          </div>
+        </div>
+        <span class="menu-arrow">></span>
+      </div>
+
+      <div class="menu-item" onclick="goToPage('page-medical')">
+        <div class="menu-left">
+          <div class="menu-icon-box">🩺</div>
+          <div>
+            <div class="menu-item-title" data-i18n="menuMedical">Medical alert</div>
+            <div class="menu-item-sub" data-i18n="menuMedicalSub">Conditions, allergies & CPR</div>
+          </div>
+        </div>
+        <span class="menu-arrow">></span>
+      </div>
+
+      <div class="menu-item" onclick="goToPage('page-location')">
+        <div class="menu-left">
+          <div class="menu-icon-box">📍</div>
+          <div>
+            <div class="menu-item-title" data-i18n="menuLocation">Location</div>
+            <div class="menu-item-sub" data-i18n="menuLocationSub">Nearest hospital & live GPS</div>
+          </div>
+        </div>
+        <span class="menu-arrow">></span>
+      </div>
+
+      <div class="menu-item" onclick="goToPage('page-comm-tools')">
+        <div class="menu-left">
+          <div class="menu-icon-box">💬</div>
+          <div>
+            <div class="menu-item-title" data-i18n="menuComm">Communication help</div>
+            <div class="menu-item-sub" data-i18n="menuCommSub">AI Voice-to-Sign Avatar & board</div>
+          </div>
+        </div>
+        <span class="menu-arrow">></span>
+      </div>
+
+      <a href="tel:999" class="btn-danger" data-i18n="call999">Call 999</a>
+      <button class="btn-outline" onclick="alert('SOS Alert & Live GPS location sent to Intan (011-2894 0166)!')" data-i18n="alertCaregiver">Alert caregiver</button>
+    </section>
+
+    <!-- ==================== SKRIN 3: PROFILE ==================== -->
+    <section id="page-profile" class="page">
+      <div class="topbar">
+        <button class="nav-btn" onclick="goToPage('page-menu')" data-i18n="backMenu">< Menu</button>
+        <span class="brand-title">RESQ-LET</span>
+        <button class="lang-btn" onclick="toggleLanguage()">BM | EN</button>
+      </div>
+
+      <div id="profile-save-msg" class="success-banner">
+        ✅ Profil OKU berjaya dikemas kini!
+      </div>
+
+      <div id="profile-view-section">
+        <div style="text-align: center; margin-bottom: 14px;">
+          <div class="avatar-circle" id="disp-avatar">👦🏻</div>
+          <h2 id="disp-name" style="font-size: 20px; color: var(--navy);">Adam Hakim bin Aziz</h2>
+          <p id="disp-age-gender" style="font-size: 13px; color: var(--text-muted);">12 years • Male</p>
+        </div>
+
+        <div class="qr-wristband-card">
+          <div>
+            <span style="font-size: 10px; letter-spacing: 1px; color: #94A3B8; font-weight: 700;">RESQ-LET WRISTBAND ID</span>
+            <div style="font-size: 16px; font-weight: 800; margin: 3px 0;">RQL-2026-0891</div>
+            <p style="font-size: 11px; color: #CBD5E1;">Scan QR on bracelet for instant emergency access.</p>
+          </div>
+          <div class="qr-box-svg">
+            <svg viewBox="0 0 36 36" width="100%" height="100%">
+              <rect width="36" height="36" fill="#ffffff"/>
+              <path fill="#0B1E33" d="M2,2h10v10H2V2zm2,2v6h6V4H4zm2,2h2v2H6V6zm18-4h10v10H24V2zm2,2v6h6V4h-6zm2,2h2v2h-2V6zM2,24h10v10H2V24zm2,2v6h6v-6H4zm2,2h2v2H6v-2zm10-22h2v4h-2V6zm4,2h2v2h-2V8zm-6,6h4v2h-4v-2zm6,0h2v4h-2v-4zm4,2h4v2h-4v-2zm-14,4h2v4h-2v-4zm4,2h6v2h-6v-2zm8,0h2v6h-2v-6zm-10,6h4v2h-4v-2zm6,2h2v4h-2v-4zm4,2h4v2h-4v-2z"/>
+            </svg>
+          </div>
+        </div>
+
+        <div class="card" style="background: #FFF9EB; border-color: #FCD34D;">
+          <p style="font-size: 12px; font-weight: 800; color: #92400E; margin-bottom: 4px;" data-i18n="keyHelperTitle">⚠️ Key info for helpers</p>
+          <p id="disp-helper-note" style="font-size: 13px; line-height: 1.45;">
+            Deaf & Non-verbal (OKU Pendengaran & Pertuturan). Cannot hear loud honks or shouts. Do not grab suddenly. Use gentle hand wave and show text on screen.
+          </p>
+        </div>
+
+        <div class="card">
+          <div class="info-row"><span class="info-label" data-i18n="lblDisability">Type of disability</span><span class="info-val" id="disp-disability">Deaf & non-verbal</span></div>
+          <div class="info-row"><span class="info-label" data-i18n="lblOkuNo">OKU card no.</span><span class="info-val" id="disp-oku-no">DE060114002891</span></div>
+          <div class="info-row"><span class="info-label" data-i18n="lblBlood">Blood type</span><span class="info-val" id="disp-blood">O+</span></div>
+          <div class="info-row"><span class="info-label" data-i18n="lblDiff">Difficulties</span><span class="info-val" id="disp-difficulties">Cannot hear traffic, panic in crowds</span></div>
+          <div class="info-row"><span class="info-label" data-i18n="lblCalms">What calms them</span><span class="info-val" id="disp-calms">Written notes, calm facial expression</span></div>
+          <div class="info-row"><span class="info-label" data-i18n="lblUnderstands">Understands</span><span class="info-val" id="disp-understands">Simple BM / English text, Kod Tangan (BIM)</span></div>
+          <div class="info-row"><span class="info-label" data-i18n="lblAddress">Address</span><span class="info-val" id="disp-address">No. 12, Lorong Melor, Taman Indah, 06010 Changlun, Kedah</span></div>
+        </div>
+
+        <button id="btn-edit-profile" class="btn-outline" onclick="openEditProfileForm()" data-i18n="editProfileBtn">
+          ✏️ Edit profile
+        </button>
+      </div>
+
+      <!-- BORANG KEMAS KINI PROFIL -->
+      <div id="profile-edit-section" style="display: none;">
+        <div class="card" style="border: 2px solid var(--teal);">
+          <h3 style="font-size: 17px; color: var(--navy); margin-bottom: 4px;">✏️ Edit OKU Profile</h3>
+          <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 14px;">Update personal & emergency details.</p>
+
+          <div class="input-group">
+            <label for="edit-name">1. Nama Penuh (Full Name)</label>
+            <input type="text" id="edit-name" />
+          </div>
+
+          <div class="two-col-inputs">
+            <div class="input-group">
+              <label for="edit-age">2. Umur (Age - Years)</label>
+              <input type="number" id="edit-age" min="1" max="120" />
+            </div>
+            <div class="input-group">
+              <label for="edit-gender">3. Jantina (Gender)</label>
+              <select id="edit-gender">
+                <option value="Male">Male (Lelaki)</option>
+                <option value="Female">Female (Perempuan)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="input-group">
+            <label for="edit-address">4. Alamat (Address)</label>
+            <textarea id="edit-address"></textarea>
+          </div>
+
+          <div class="input-group">
+            <label for="edit-disability">5. Jenis OKU (Type of Disability)</label>
+            <input type="text" id="edit-disability" />
+          </div>
+
+          <div class="two-col-inputs">
+            <div class="input-group">
+              <label for="edit-oku-no">6. No. Kad OKU</label>
+              <input type="text" id="edit-oku-no" />
+            </div>
+            <div class="input-group">
+              <label for="edit-blood">7. Jenis Darah (Blood Type)</label>
+              <select id="edit-blood">
+                <option value="A+">A+</option>
+                <option value="A-">A-</option>
+                <option value="B+">B+</option>
+                <option value="B-">B-</option>
+                <option value="AB+">AB+</option>
+                <option value="AB-">AB-</option>
+                <option value="O+">O+</option>
+                <option value="O-">O-</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="input-group">
+            <label for="edit-helper-note">8. Amaran Khas Helper (Key Info for Helpers)</label>
+            <textarea id="edit-helper-note"></textarea>
+          </div>
+
+          <div class="input-group">
+            <label for="edit-difficulties">9. Kelemahan / Pencetus Panik (Difficulties)</label>
+            <input type="text" id="edit-difficulties" />
+          </div>
+
+          <div class="input-group">
+            <label for="edit-calms">10. Cara Menenangkan (What Calms Them)</label>
+            <input type="text" id="edit-calms" />
+          </div>
+
+          <div class="input-group">
+            <label for="edit-understands">11. Bahasa / Isyarat Difahami (Understands)</label>
+            <input type="text" id="edit-understands" />
+          </div>
+
+          <button type="button" class="btn-primary" onclick="saveProfileChanges()">💾 Save Changes</button>
+          <button type="button" class="btn-outline" onclick="cancelEditProfile()">Cancel</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SKRIN 4: EMERGENCY CONTACT ==================== -->
+    <section id="page-contact" class="page">
+      <div class="topbar">
+        <button class="nav-btn" onclick="goToPage('page-menu')" data-i18n="backMenu">< Menu</button>
+        <span class="brand-title">RESQ-LET</span>
+        <button class="lang-btn" onclick="toggleLanguage()">BM | EN</button>
+      </div>
+
+      <h2 style="font-size: 20px; color: var(--navy);" data-i18n="contactTitle">Emergency contact</h2>
+      <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 14px;" data-i18n="contactSub">Tap a number to call straight away.</p>
+
+      <div id="contacts-list-container"></div>
+
+      <div id="add-contact-form" class="card" style="display: none; border: 2px solid var(--teal);">
+        <h3 style="font-size: 16px; color: var(--navy); margin-bottom: 10px;">➕ Add Emergency Contact</h3>
+        <div class="input-group">
+          <label for="new-contact-name">Name & Role (e.g. Dr. Siti / Teacher)</label>
+          <input type="text" id="new-contact-name" placeholder="Nama & hubungan" />
+        </div>
+        <div class="input-group">
+          <label for="new-contact-phone">Phone Number</label>
+          <input type="tel" id="new-contact-phone" placeholder="e.g. 0123456789" />
+        </div>
+        <div class="input-group">
+          <label for="new-contact-address">Address / Clinic Location</label>
+          <input type="text" id="new-contact-address" placeholder="Alamat atau lokasi" />
+        </div>
+        <button type="button" class="btn-primary" onclick="saveNewContact()">💾 Save Contact</button>
+        <button type="button" class="btn-outline" onclick="toggleAddContactForm(false)">Cancel</button>
+      </div>
+
+      <button id="btn-add-contact" class="btn-outline" onclick="toggleAddContactForm(true)" data-i18n="addContactBtn">
+        + Add another contact (doctor, teacher, NGO)
+      </button>
+
+      <a href="tel:999" class="btn-danger" data-i18n="call999">Call 999</a>
+    </section>
+
+    <!-- ==================== SKRIN 5: COMMUNICATION TOOLS + AI SIGN AVATAR ==================== -->
+    <section id="page-comm-tools" class="page">
+      <div class="topbar">
+        <button class="nav-btn" onclick="goToPage('page-menu')" data-i18n="backMenu">< Menu</button>
+        <span class="brand-title">RESQ-LET</span>
+        <button class="lang-btn" onclick="toggleLanguage()">BM | EN</button>
+      </div>
+
+      <h2 style="font-size: 19px; color: var(--navy);" data-i18n="showPersonTitle">Show this to the person</h2>
+      <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 12px;" data-i18n="showPersonSub">Speak or tap a phrase. AI Avatar signs it automatically.</p>
+
+      <!-- Kotak Mesej Besar + Butang Suara & Mikrofon -->
+      <div class="big-screen-box">
+        <p style="font-size: 11px; letter-spacing: 1px; color: #94A3B8; margin-bottom: 6px;" data-i18n="msgOnScreenLabel">MESSAGE ON SCREEN</p>
+        <h1 id="big-message-display" style="font-size: 23px; line-height: 1.25;">Are you hurt?</h1>
+        <p id="mic-status-text" style="font-size: 11px; color: #FDE047; margin-top: 6px; display: none;">🎙️ Listening (English)... Speak clearly now</p>
+
+        <div class="voice-action-row">
+          <button type="button" id="btn-voice-to-sign" class="btn-voice-mic" onclick="startVoiceToSign()" data-i18n="speakToSignBtn">
+            🎤 Speak (EN)
+          </button>
+          <button type="button" class="btn-voice-tool" onclick="readAloudMessage()" data-i18n="readAloudBtn">
+            🔊 Read Aloud
+          </button>
+        </div>
+      </div>
+
+      <!-- PENTAS AVATAR AI BAHASA ISYARAT (5 JARI TERPERINCI) -->
+      <div class="ai-avatar-stage">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+          <span style="font-size: 12px; font-weight: 800; color: var(--teal);" data-i18n="bimOutputTitle">🤖 AI Sign Language Avatar (BIM)</span>
+          <span id="active-sign-badge" style="font-size: 11px; background: var(--navy); color: white; padding: 3px 9px; border-radius: 10px; font-weight: 700;">HURT / PAIN</span>
+        </div>
+
+        <div class="avatar-canvas-wrap">
+          <canvas id="bim-avatar-canvas" width="340" height="235"></canvas>
+        </div>
+
+        <p id="avatar-gesture-caption" style="font-size: 12px; font-weight: 600; color: var(--navy); line-height: 1.35;">
+          Pointing both index fingers toward chest & moving inward.
+        </p>
+
+        <!-- Cip Kata Kunci Isyarat yang Dikesan dalam Ayat -->
+        <div class="sign-pill-row" id="sign-chips-container"></div>
+      </div>
+
+      <!-- 6 Butang Frasa Pantas -->
+      <div class="phrase-grid" id="phrase-grid-container"></div>
+
+      <div class="input-group">
+        <input type="text" id="custom-msg-input" placeholder="Type my own message..." oninput="handleMessageChange(this.value || getDefaultPhrase())" />
+      </div>
+
+      <!-- 4 Butang Jawapan OKU -->
+      <p style="font-size: 13px; font-weight: 800; margin: 12px 0 8px;" data-i18n="personTapLabel">The person can tap or point:</p>
+      <div class="oku-reply-grid">
+        <button class="reply-btn" style="background: #DCFCE7; color: #166534;" onclick="recordOkuReply('YES')" data-i18n="replyYes">✅ YES</button>
+        <button class="reply-btn" style="background: #FEE2E2; color: #991B1B;" onclick="recordOkuReply('NO')" data-i18n="replyNo">❌ NO</button>
+        <button class="reply-btn" style="background: #FEF3C7; color: #92400E;" onclick="recordOkuReply('HURTS')" data-i18n="replyHurts">🤕 IT HURTS</button>
+        <button class="reply-btn" style="background: #E0F2FE; color: #075985;" onclick="recordOkuReply('MEDICINE')" data-i18n="replyMed">💊 I NEED MEDICINE</button>
+      </div>
+
+      <!-- Panel Pilihan Bahagian Badan -->
+      <div id="body-part-panel" class="body-part-panel">
+        <p style="font-size: 12px; font-weight: 800; color: #92400E;" data-i18n="bodyPartTitle">👇 Tap where it hurts:</p>
+        <div class="body-part-grid">
+          <button type="button" class="body-part-btn" onclick="selectBodyPart('Head')" data-i18n="bpHead">🧠 Head</button>
+          <button type="button" class="body-part-btn" onclick="selectBodyPart('Chest')" data-i18n="bpChest">🫀 Chest</button>
+          <button type="button" class="body-part-btn" onclick="selectBodyPart('Stomach')" data-i18n="bpStomach">🤢 Stomach</button>
+          <button type="button" class="body-part-btn" onclick="selectBodyPart('Arm / Leg')" data-i18n="bpLimb">🦴 Arm / Leg</button>
+        </div>
+      </div>
+
+      <!-- Kotak Rekod Jawapan Terkini OKU -->
+      <div id="live-reply-status" class="live-reply-status"></div>
+
+      <a href="tel:01128940166" class="btn-primary" style="display: block; text-align: center; text-decoration: none; margin-top: 14px;" data-i18n="callIntanBtn">📞 Call Intan (011-2894 0166)</a>
+    </section>
+
+    <!-- ==================== SKRIN 6: MEDICAL ALERT ==================== -->
+    <section id="page-medical" class="page">
+      <div class="topbar">
+        <button class="nav-btn" onclick="goToPage('page-menu')" data-i18n="backMenu">< Menu</button>
+        <span class="brand-title">RESQ-LET</span>
+        <button class="lang-btn" onclick="toggleLanguage()">BM | EN</button>
+      </div>
+
+      <h2 style="font-size: 20px; color: var(--navy);" data-i18n="medTitle">Medical alert</h2>
+      <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 12px;" data-i18n="medSub">Read this first in a medical emergency.</p>
+
+      <div class="card" style="border-left: 5px solid var(--danger);">
+        <strong style="color: var(--danger); font-size: 15px;">⚡ Epilepsy (Sawan)</strong>
+        <p style="font-size: 13px; margin-top: 6px; line-height: 1.45;">
+          If seizure: stay calm and time it. Cushion the head. <strong>Put nothing in the mouth.</strong> Turn onto the side after it stops. Call 999 if it lasts over 5 minutes.
+        </p>
+      </div>
+
+      <div class="card" style="background: #FFF5F5; border-color: #FEB2B2;">
+        <strong style="color: #9B2C2C; font-size: 14px;">🚫 Allergy: Penicillin & Peanuts</strong>
+        <p style="font-size: 12px; margin-top: 4px;">Do not give this medicine or food.</p>
+      </div>
+
+      <div class="card">
+        <strong style="font-size: 14px; color: var(--navy);">💊 Regular medicines</strong>
+        <div class="info-row"><span class="info-label">Sodium Valproate</span><span class="info-val">200mg morning (Seizure control)</span></div>
+        <div class="info-row"><span class="info-label">Cetirizine</span><span class="info-val">10mg if needed (Allergy relief)</span></div>
+      </div>
+
+      <div class="card">
+        <strong style="font-size: 14px; color: var(--navy);">🫀 CPR: not breathing, no response</strong>
+        <p style="font-size: 13px; margin-top: 8px;"><strong>1.</strong> Call 999 and put the phone on speaker.</p>
+        <p style="font-size: 13px; margin-top: 6px;"><strong>2.</strong> Push hard and fast in the centre of the chest: 100–120 times/min.</p>
+        <p style="font-size: 13px; margin-top: 6px;"><strong>3.</strong> Keep going until help arrives. Use an AED if nearby.</p>
+
+        <div style="margin-top: 12px;">
+          <video controls playsinline style="width: 100%; border-radius: 10px; background: #000;">
+            <source src="cpr-guide.mp4" type="video/mp4" />
+            Browser anda tidak menyokong paparan video.
+          </video>
+          <p style="font-size: 11px; color: var(--text-muted); margin-top: 4px; text-align: center;">
+            ▶️ Video panduan pantas CPR (100–120 tekanan/minit)
+          </p>
+        </div>
+      </div>
+
+      <a href="tel:999" class="btn-danger" data-i18n="call999">Call 999</a>
+    </section>
+
+    <!-- ==================== SKRIN 7: LOCATION ==================== -->
+    <section id="page-location" class="page">
+      <div class="topbar">
+        <button class="nav-btn" onclick="goToPage('page-menu')" data-i18n="backMenu">< Menu</button>
+        <span class="brand-title">RESQ-LET</span>
+        <button class="lang-btn" onclick="toggleLanguage()">BM | EN</button>
+      </div>
+
+      <h2 style="font-size: 20px; color: var(--navy);" data-i18n="locTitle">Nearest help</h2>
+      <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 12px;" data-i18n="locSub">Hospitals and clinics close to you.</p>
+
+      <div class="map-mock">
+        <div style="text-align: center;">
+          <div style="font-size: 28px;">📍</div>
+          <span style="background: var(--navy); color: white; font-size: 11px; font-weight: 700; padding: 5px 12px; border-radius: 20px;">You are here (Changlun, Kedah)</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="display: flex; justify-content: space-between;">
+          <strong>Klinik Kesihatan Changlun</strong>
+          <span class="badge-primary">1.8 km • 4 min</span>
+        </div>
+        <p style="font-size: 12px; color: var(--text-muted); margin: 4px 0 10px;">Clinic • Outpatient & Emergency</p>
+        <div style="display: flex; gap: 8px;">
+          <a href="https://maps.google.com/?q=Klinik+Kesihatan+Changlun" target="_blank" class="btn-primary" style="text-align: center; text-decoration: none; padding: 10px; font-size: 13px;">Directions</a>
+          <a href="tel:049241355" class="btn-outline" style="text-align: center; text-decoration: none; padding: 10px; font-size: 13px; margin-top: 8px;">Call</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="display: flex; justify-content: space-between;">
+          <strong>Hospital Jitra</strong>
+          <span class="badge-primary">13.5 km • 14 min</span>
+        </div>
+        <p style="font-size: 12px; color: var(--text-muted); margin: 4px 0 10px;">Hospital • 24 Hours Emergency</p>
+        <div style="display: flex; gap: 8px;">
+          <a href="https://maps.google.com/?q=Hospital+Jitra" target="_blank" class="btn-primary" style="text-align: center; text-decoration: none; padding: 10px; font-size: 13px;">Directions</a>
+          <a href="tel:049174333" class="btn-outline" style="text-align: center; text-decoration: none; padding: 10px; font-size: 13px; margin-top: 8px;">Call</a>
+        </div>
+      </div>
+
+      <button class="btn-outline" onclick="alert('Live GPS Location link shared with Intan (011-2894 0166)!')" data-i18n="shareLocBtn">📤 Share my location with caregiver</button>
+    </section>
+
+  </div>
+
+  <!-- SKRIP PENGGERAK LENGKAP TERMASUK ENJIN ANIMASI AVATAR BIM (5 JARI TERPERINCI) -->
+  <script>
+    const USER_ACCOUNT = {
+      username: 'adam_oku',
+      password: '112233'
+    };
+
+    let okuProfile = {
+      name: 'Adam Hakim bin Aziz',
+      age: '12',
+      gender: 'Male',
+      address: 'No. 12, Lorong Melor, Taman Indah, 06010 Changlun, Kedah',
+      disability: 'Deaf & non-verbal',
+      okuNo: 'DE060114002891',
+      bloodType: 'O+',
+      helperNote: 'Deaf & Non-verbal (OKU Pendengaran & Pertuturan). Cannot hear loud honks or shouts. Do not grab suddenly. Use gentle hand wave and show text on screen.',
+      difficulties: 'Cannot hear traffic, panic in crowds',
+      calms: 'Written notes, calm facial expression',
+      understands: 'Simple BM / English text, Kod Tangan (BIM)'
+    };
+
+    let emergencyContacts = [
+      {
+        name: 'Intan (Guardian / Caregiver)',
+        badge: 'Primary',
+        isPrimary: true,
+        phoneRaw: '01128940166',
+        phoneDisplay: '011-2894 0166',
+        address: 'No. 12, Lorong Melor, Taman Indah, 06010 Changlun, Kedah'
+      },
+      {
+        name: 'Cousin (Encik Hafiz)',
+        badge: 'Second',
+        isPrimary: false,
+        phoneRaw: '0137723410',
+        phoneDisplay: '013-772 3410',
+        address: 'No. 8, Jalan Sentosa, 06000 Jitra, Kedah'
+      }
+    ];
+
+    let isBM = false;
+
+    const BIM_SIGNS = [
+      {
+        id: 'hurt',
+        keywords: ['hurt', 'hurts', 'pain', 'sakit', 'cedera', 'luka', 'where'],
+        wordEn: 'HURT / PAIN',
+        wordBm: 'SAKIT / CEDERA',
+        descEn: 'Both index fingers point inward toward chest while other fingers curl.',
+        descBm: 'Kedua-dua jari telunjuk menunjuk ke arah dada manakala jari lain digenggam.'
+      },
+      {
+        id: 'doctor',
+        keywords: ['doctor', 'hospital', 'ambulance', 'doktor', 'ambulans', 'klinik'],
+        wordEn: 'DOCTOR / HOSPITAL',
+        wordBm: 'DOKTOR / HOSPITAL',
+        descEn: 'Right index & middle fingers tap left open palm wrist (checking pulse).',
+        descBm: 'Jari telunjuk & tengah kanan mengetuk pergelangan tangan kiri terbuka (nadi).'
+      },
+      {
+        id: 'family',
+        keywords: ['family', 'call', 'mother', 'father', 'keluarga', 'hubungi', 'ibu', 'ayah', 'mak'],
+        wordEn: 'CALL FAMILY',
+        wordBm: 'HUBUNGI KELUARGA',
+        descEn: 'Thumb & pinky extended (Y-hand phone sign) near ear; left hand open.',
+        descBm: 'Ibu jari & jari kelingking dibuka (isyarat telefon) di telinga; tangan kiri terbuka.'
+      },
+      {
+        id: 'help',
+        keywords: ['help', 'coming', 'wait', 'please', 'bantuan', 'tolong', 'tunggu', 'sila'],
+        wordEn: 'HELP / WAIT',
+        wordBm: 'BANTUAN / TUNGGU',
+        descEn: 'Right fist rests on 5-finger open left palm and lifts upward.',
+        descBm: 'Penumbuk kanan di atas 5 jari tapak tangan kiri terbuka dan diangkat naik.'
+      },
+      {
+        id: 'medicine',
+        keywords: ['medicine', 'pill', 'ubat', 'makan ubat'],
+        wordEn: 'MEDICINE',
+        wordBm: 'UBAT',
+        descEn: 'Right middle finger circles on the centre of 5-finger open left palm.',
+        descBm: 'Jari tengah kanan memusing di tengah 5 jari tapak tangan kiri yang terbuka.'
+      }
+    ];
+
+    let currentSignQueue = [BIM_SIGNS[0]];
+    let activeSignIndex = 0;
+    let avatarFrame = 0;
+    let queueTimer = null;
+
+    const QUICK_PHRASES = {
+      en: [
+        'Are you hurt?',
+        'Do you need a doctor?',
+        'Can I call your family?',
+        'Help is coming. Please wait.',
+        'Point to where it hurts.',
+        'Do you need medicine?'
+      ],
+      bm: [
+        'Adakah awak cedera?',
+        'Perlukan doktor sekarang?',
+        'Boleh saya hubungi keluarga?',
+        'Bantuan sedang tiba. Sila tunggu.',
+        'Tunjuk bahagian yang sakit.',
+        'Adakah awak perlukan ubat?'
+      ]
+    };
+
+    function getDefaultPhrase() {
+      return isBM ? QUICK_PHRASES.bm[0] : QUICK_PHRASES.en[0];
+    }
+
+    function handleMessageChange(msg) {
+      document.getElementById('big-message-display').innerText = msg;
+      const lower = msg.toLowerCase();
+
+      let matched = BIM_SIGNS.filter(item =>
+        item.keywords.some(kw => lower.includes(kw))
+      );
+
+      if (matched.length === 0) {
+        matched = [BIM_SIGNS[3], BIM_SIGNS[0]];
+      }
+
+      currentSignQueue = matched;
+      activeSignIndex = 0;
+      renderSignChips();
+      updateAvatarCaption();
+
+      if (queueTimer) clearInterval(queueTimer);
+      if (currentSignQueue.length > 1) {
+        queueTimer = setInterval(() => {
+          activeSignIndex = (activeSignIndex + 1) % currentSignQueue.length;
+          renderSignChips();
+          updateAvatarCaption();
+        }, 2800);
+      }
+    }
+
+    function selectManualSign(idx) {
+      if (queueTimer) clearInterval(queueTimer);
+      activeSignIndex = idx;
+      renderSignChips();
+      updateAvatarCaption();
+    }
+
+    function renderSignChips() {
+      const container = document.getElementById('sign-chips-container');
+      container.innerHTML = currentSignQueue.map((sign, idx) => {
+        const label = isBM ? sign.wordBm : sign.wordEn;
+        const activeClass = idx === activeSignIndex ? 'active' : '';
+        return `<button type="button" class="sign-chip ${activeClass}" onclick="selectManualSign(${idx})">🤟 ${label}</button>`;
+      }).join('');
+    }
+
+    function updateAvatarCaption() {
+      const activeSign = currentSignQueue[activeSignIndex] || BIM_SIGNS[0];
+      document.getElementById('active-sign-badge').innerText = isBM ? activeSign.wordBm : activeSign.wordEn;
+      document.getElementById('avatar-gesture-caption').innerText = isBM ? activeSign.descBm : activeSign.descEn;
+    }
+
+    // Enjin Lukisan Avatar BIM dengan 5 Jari Jelas (Ibu jari, Telunjuk, Tengah, Manis, Kelingking)
+    function startAvatarEngine() {
+      const canvas = document.getElementById('bim-avatar-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+
+      function draw() {
+        avatarFrame += 0.055;
+        const t = avatarFrame;
+        const activeSign = currentSignQueue[activeSignIndex] || BIM_SIGNS[0];
+        const mode = activeSign.id;
+
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        const cx = 170;
+        const headY = 48;
+
+        // 1. Badan Avatar (Baju Penyelamat Teal)
+        ctx.fillStyle = '#0F6E66';
+        ctx.beginPath();
+        ctx.roundRect(cx - 50, 96, 100, 128, [26, 26, 0, 0]);
+        ctx.fill();
+
+        // Kolar & Lencana RESQ-LET
+        ctx.fillStyle = '#0B1E33';
+        ctx.beginPath();
+        ctx.moveTo(cx - 18, 96);
+        ctx.lineTo(cx, 118);
+        ctx.lineTo(cx + 18, 96);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = 'bold 9px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('RESQ-LET', cx, 136);
+
+        // 2. Leher & Kepala
+        ctx.fillStyle = '#F3C69F';
+        ctx.fillRect(cx - 10, 78, 20, 22);
+
+        const headTilt = Math.sin(t * 0.7) * 2;
+        ctx.beginPath();
+        ctx.arc(cx + headTilt, headY, 27, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Rambut
+        ctx.fillStyle = '#1E293B';
+        ctx.beginPath();
+        ctx.arc(cx + headTilt, headY - 4, 27, Math.PI, Math.PI * 2);
+        ctx.fill();
+
+        // Mata & Senyuman
+        ctx.fillStyle = '#0B1E33';
+        ctx.beginPath();
+        ctx.arc(cx - 9 + headTilt, headY - 2, 2.5, 0, Math.PI * 2);
+        ctx.arc(cx + 9 + headTilt, headY - 2, 2.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.strokeStyle = '#9A3412';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(cx + headTilt, headY + 7, 7, 0.15 * Math.PI, 0.85 * Math.PI);
+        ctx.stroke();
+
+        // 3. Koordinat Sendi & Konfigurasi 5 Jari Mengikut Kod Isyarat BIM
+        let lShoulder = { x: cx - 48, y: 110 };
+        let rShoulder = { x: cx + 48, y: 110 };
+        let lElbow, lHand, rElbow, rHand;
+        let lPose = 'open', rPose = 'open';
+        let lAngle = 0, rAngle = 0;
+        const pulseWave = Math.sin(t * 2.2);
+
+        if (mode === 'hurt') {
+          // SAKIT: Kedua-dua jari telunjuk menunjuk ke dalam (jari lain genggam)
+          const gap = 22 + pulseWave * 8;
+          lElbow = { x: cx - 72, y: 156 };
+          lHand = { x: cx - gap, y: 152 };
+          lPose = 'point';
+          lAngle = Math.PI / 2; // Menunjuk ke kanan (dalam)
+
+          rElbow = { x: cx + 72, y: 156 };
+          rHand = { x: cx + gap, y: 152 };
+          rPose = 'point';
+          rAngle = -Math.PI / 2; // Menunjuk ke kiri (dalam)
+        } else if (mode === 'doctor') {
+          // DOKTOR: Tangan kiri terbuka 5 jari; jari telunjuk & tengah kanan ketuk nadi
+          lElbow = { x: cx - 64, y: 164 };
+          lHand = { x: cx - 18, y: 164 };
+          lPose = 'open';
+          lAngle = 0.35;
+
+          rElbow = { x: cx + 66, y: 156 };
+          rHand = { x: cx + 6, y: 156 + pulseWave * 6 };
+          rPose = 'pulse';
+          rAngle = -0.8;
+        } else if (mode === 'family') {
+          // HUBUNGI KELUARGA: Tangan kanan isyarat telefon (ibu jari + kelingking buka)
+          lElbow = { x: cx - 64, y: 164 };
+          lHand = { x: cx - 34, y: 174 };
+          lPose = 'open';
+          lAngle = -0.2;
+
+          rElbow = { x: cx + 78, y: 118 };
+          rHand = { x: cx + 38, y: 58 + pulseWave * 3 };
+          rPose = 'phone';
+          rAngle = -0.45;
+        } else if (mode === 'help') {
+          // BANTUAN / TUNGGU: Tangan kiri 5 jari terbuka menadah; tangan kanan menggenggam di atasnya
+          const lift = pulseWave * 9;
+          lElbow = { x: cx - 62, y: 168 + lift };
+          lHand = { x: cx - 12, y: 168 + lift };
+          lPose = 'open';
+          lAngle = 0.2;
+
+          rElbow = { x: cx + 62, y: 152 + lift };
+          rHand = { x: cx + 10, y: 152 + lift };
+          rPose = 'fist';
+          rAngle = -0.2;
+        } else {
+          // UBAT: Tangan kiri 5 jari terbuka; jari tengah kanan memusing di tengah tapak tangan
+          const circleX = Math.cos(t * 2.5) * 6;
+          const circleY = Math.sin(t * 2.5) * 4;
+          lElbow = { x: cx - 62, y: 168 };
+          lHand = { x: cx - 16, y: 168 };
+          lPose = 'open';
+          lAngle = 0.25;
+
+          rElbow = { x: cx + 64, y: 154 };
+          rHand = { x: cx + 4 + circleX, y: 154 + circleY };
+          rPose = 'point';
+          rAngle = -0.85;
+        }
+
+        // Lukis Lengan Kiri & Kanan
+        drawArm(ctx, lShoulder, lElbow, lHand, '#F3C69F');
+        drawArm(ctx, rShoulder, rElbow, rHand, '#F3C69F');
+
+        // Lukis Tapak Tangan & 5 Batang Jari Terperinci
+        drawDetailedFiveFingerHand(ctx, lHand.x, lHand.y, 'left', lPose, lAngle);
+        drawDetailedFiveFingerHand(ctx, rHand.x, rHand.y, 'right', rPose, rAngle);
+
+        requestAnimationFrame(draw);
+      }
+
+      requestAnimationFrame(draw);
+    }
+
+    function drawArm(ctx, shoulder, elbow, hand, skinColor) {
+      ctx.strokeStyle = skinColor;
+      ctx.lineWidth = 14;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.beginPath();
+      ctx.moveTo(shoulder.x, shoulder.y);
+      ctx.lineTo(elbow.x, elbow.y);
+      ctx.lineTo(hand.x, hand.y);
+      ctx.stroke();
+
+      // Garis tepi lengan supaya jelas di atas baju
+      ctx.strokeStyle = '#C27838';
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+    }
+
+    // Fungsi Lukis Tapak Tangan + 5 Jari Berasingan (Ibu Jari, Telunjuk, Tengah, Manis, Kelingking)
+    function drawDetailedFiveFingerHand(ctx, x, y, side, pose, angle) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(angle);
+      if (side === 'right') {
+        ctx.scale(-1, 1); // Cerminkan supaya ibu jari sentiasa berada di sebelah dalam
+      }
+
+      const skinFill = '#F5CCA8';
+      const skinBorder = '#9A4E16';
+
+      // Status panjang setiap 5 jari mengikut isyarat:
+      // [Ibu jari, Telunjuk, Tengah, Manis, Kelingking]
+      let extended = [true, true, true, true, true];
+      if (pose === 'point') {
+        extended = [false, true, false, false, false];
+      } else if (pose === 'pulse') {
+        extended = [false, true, true, false, false];
+      } else if (pose === 'phone') {
+        extended = [true, false, false, false, true];
+      } else if (pose === 'fist') {
+        extended = [false, false, false, false, false];
+      }
+
+      // 1. Lukis 4 Jari Utama (Telunjuk, Tengah, Manis, Kelingking) dari atas tapak tangan
+      const fingerSpecs = [
+        { x: -6.5, len: 18, w: 4.2, spread: -0.14 }, // Jari Telunjuk (Index)
+        { x: -2.0, len: 20, w: 4.3, spread: -0.04 }, // Jari Tengah (Middle)
+        { x:  2.5, len: 18.5, w: 4.1, spread: 0.05 }, // Jari Manis (Ring)
+        { x:  6.8, len: 15, w: 3.8, spread: 0.16 }   // Jari Kelingking (Pinky)
+      ];
+
+      fingerSpecs.forEach((f, i) => {
+        const isOpen = extended[i + 1];
+        ctx.save();
+        ctx.translate(f.x, -7);
+        ctx.rotate(f.spread);
+
+        ctx.fillStyle = skinFill;
+        ctx.strokeStyle = skinBorder;
+        ctx.lineWidth = 1.2;
+
+        if (isOpen) {
+          // Jari diluruskan penuh
+          ctx.beginPath();
+          ctx.roundRect(-f.w / 2, -f.len, f.w, f.len + 2, 2.5);
+          ctx.fill();
+          ctx.stroke();
+
+          // Garis ruas sendi jari
+          ctx.beginPath();
+          ctx.moveTo(-f.w / 2 + 0.8, -f.len * 0.45);
+          ctx.lineTo(f.w / 2 - 0.8, -f.len * 0.45);
+          ctx.stroke();
+        } else {
+          // Jari dilipat / digenggam ke tapak tangan
+          ctx.beginPath();
+          ctx.roundRect(-f.w / 2, -5.5, f.w, 8.5, 2.5);
+          ctx.fill();
+          ctx.stroke();
+        }
+        ctx.restore();
+      });
+
+      // 2. Tapak Tangan (Palm)
+      ctx.fillStyle = skinFill;
+      ctx.strokeStyle = skinBorder;
+      ctx.lineWidth = 1.3;
+      ctx.beginPath();
+      ctx.roundRect(-9.5, -8, 19, 17, 6);
+      ctx.fill();
+      ctx.stroke();
+
+      // Garis tapak tangan
+      ctx.strokeStyle = 'rgba(154, 78, 22, 0.45)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.arc(0, -1, 5.5, 0.2, Math.PI - 0.2);
+      ctx.stroke();
+
+      // 3. Ibu Jari (Thumb) di bahagian sisi
+      ctx.save();
+      ctx.translate(-8.5, 1);
+      ctx.rotate(extended[0] ? -0.68 : -0.2);
+      ctx.fillStyle = skinFill;
+      ctx.strokeStyle = skinBorder;
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.roundRect(-2.4, extended[0] ? -13 : -7, 4.8, extended[0] ? 14 : 9, 2.6);
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+
+      ctx.restore();
+    }
+
+    // Ciri Suara Helper -> Teks -> Avatar Bahasa Isyarat
+    function startVoiceToSign() {
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRecognition) {
+        alert('Browser ini tidak menyokong rakaman suara automatik. Sila guna Google Chrome / Edge atau taip di kotak teks.');
+        return;
+      }
+
+      const recognition = new SpeechRecognition();
+      recognition.lang = isBM ? 'ms-MY' : 'en-US';
+      recognition.interimResults = false;
+      recognition.maxAlternatives = 1;
+
+      const micBtn = document.getElementById('btn-voice-to-sign');
+      const statusText = document.getElementById('mic-status-text');
+
+      recognition.onstart = () => {
+        micBtn.classList.add('listening');
+        statusText.style.display = 'block';
+        statusText.innerText = isBM
+          ? '🎙️ Sedang mendengar (Bahasa Melayu)... Sila bercakap'
+          : '🎙️ Listening (English)... Speak clearly now';
+      };
+
+      recognition.onresult = (event) => {
+        const spokenText = event.results[0][0].transcript;
+        document.getElementById('custom-msg-input').value = spokenText;
+        handleMessageChange(spokenText);
+      };
+
+      recognition.onerror = () => {
+        statusText.innerText = isBM ? '⚠️ Suara tidak jelas. Cuba tekan semula.' : '⚠️ Could not hear clearly. Try again.';
+      };
+
+      recognition.onend = () => {
+        micBtn.classList.remove('listening');
+        setTimeout(() => { statusText.style.display = 'none'; }, 2000);
+      };
+
+      recognition.start();
+    }
+
+    function renderQuickPhrases() {
+      const lang = isBM ? 'bm' : 'en';
+      const container = document.getElementById('phrase-grid-container');
+      container.innerHTML = QUICK_PHRASES[lang]
+        .map(phrase => `<button class="phrase-btn" onclick="handleMessageChange('${phrase}')">${phrase}</button>`)
+        .join('');
+
+      document.getElementById('custom-msg-input').placeholder = isBM ? 'Taip mesej sendiri...' : 'Type my own message...';
+      if (!document.getElementById('custom-msg-input').value.trim()) {
+        handleMessageChange(QUICK_PHRASES[lang][0]);
+      } else {
+        renderSignChips();
+        updateAvatarCaption();
+      }
+    }
+
+    function readAloudMessage() {
+      const text = document.getElementById('big-message-display').innerText;
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+        const speech = new SpeechSynthesisUtterance(text);
+        speech.lang = isBM ? 'ms-MY' : 'en-US';
+        speech.rate = 0.95;
+        window.speechSynthesis.speak(speech);
+      } else {
+        alert('Browser ini tidak menyokong fungsi suara (Text-to-Speech).');
+      }
+    }
+
+    function recordOkuReply(type) {
+      const statusBox = document.getElementById('live-reply-status');
+      const bodyPanel = document.getElementById('body-part-panel');
+      const timeNow = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+      const labels = {
+        YES: isBM ? '✅ YA (YES)' : '✅ YES',
+        NO: isBM ? '❌ TIDAK (NO)' : '❌ NO',
+        HURTS: isBM ? '🤕 SAKIT (IT HURTS)' : '🤕 IT HURTS',
+        MEDICINE: isBM ? '💊 PERLU UBAT (I NEED MEDICINE)' : '💊 I NEED MEDICINE'
+      };
+
+      bodyPanel.style.display = (type === 'HURTS') ? 'block' : 'none';
+
+      statusBox.style.display = 'block';
+      statusBox.style.background = (type === 'HURTS' || type === 'NO') ? '#FEF2F2' : '#F0FDF4';
+      statusBox.style.borderColor = (type === 'HURTS' || type === 'NO') ? '#EF4444' : '#22C55E';
+      statusBox.style.color = (type === 'HURTS' || type === 'NO') ? '#7F1D1D' : '#14532D';
+
+      const prefix = isBM ? 'Jawapan Terkini OKU' : 'Latest OKU Response';
+      statusBox.innerHTML = `<strong>${prefix} (${timeNow}):</strong><br/><span style="font-size: 16px; font-weight: 800;">${labels[type]}</span>`;
+    }
+
+    function selectBodyPart(partEn) {
+      const partMap = {
+        'Head': isBM ? 'Kepala (Head)' : 'Head',
+        'Chest': isBM ? 'Dada (Chest)' : 'Chest',
+        'Stomach': isBM ? 'Perut (Stomach)' : 'Stomach',
+        'Arm / Leg': isBM ? 'Tangan / Kaki (Arm / Leg)' : 'Arm / Leg'
+      };
+      const statusBox = document.getElementById('live-reply-status');
+      const timeNow = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      const prefix = isBM ? 'Jawapan Terkini OKU' : 'Latest OKU Response';
+      const hurtLabel = isBM ? '🤕 SAKIT DI BAHAGIAN:' : '🤕 IT HURTS AT:';
+
+      statusBox.style.display = 'block';
+      statusBox.innerHTML = `<strong>${prefix} (${timeNow}):</strong><br/><span style="font-size: 16px; font-weight: 800;">${hurtLabel} ${partMap[partEn]}</span>`;
+    }
+
+    function renderContactsList() {
+      const container = document.getElementById('contacts-list-container');
+      container.innerHTML = '';
+
+      emergencyContacts.forEach(c => {
+        const badgeStyle = c.isPrimary ? '' : 'style="background: #EDF2F7; color: #4A5568;"';
+        const mapQuery = encodeURIComponent(c.address);
+        container.innerHTML += `
+          <div class="card">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+              <strong style="font-size: 15px;">${c.name}</strong>
+              <span class="badge-primary" ${badgeStyle}>${c.badge}</span>
+            </div>
+            <a href="tel:${c.phoneRaw}" class="call-box">
+              <span>📞 ${c.phoneDisplay}</span>
+              <span style="font-size: 12px;">Tap to call</span>
+            </a>
+            <p style="font-size: 13px; color: var(--text-dark); line-height: 1.4;">${c.address}</p>
+            <a href="https://maps.google.com/?q=${mapQuery}" target="_blank" style="display: inline-block; margin-top: 8px; font-size: 12px; font-weight: 700; color: var(--teal);">
+              📍 Open address in maps
+            </a>
+          </div>
+        `;
+      });
+    }
+
+    function toggleAddContactForm(show) {
+      document.getElementById('add-contact-form').style.display = show ? 'block' : 'none';
+      document.getElementById('btn-add-contact').style.display = show ? 'none' : 'block';
+    }
+
+    function saveNewContact() {
+      const name = document.getElementById('new-contact-name').value.trim();
+      const phone = document.getElementById('new-contact-phone').value.trim();
+      const address = document.getElementById('new-contact-address').value.trim() || 'Changlun, Kedah';
+
+      if (!name || !phone) {
+        alert('Sila isi nama dan nombor telefon kenalan.');
+        return;
+      }
+
+      emergencyContacts.push({
+        name: name,
+        badge: 'Added',
+        isPrimary: false,
+        phoneRaw: phone.replace(/[^0-9]/g, ''),
+        phoneDisplay: phone,
+        address: address
+      });
+
+      document.getElementById('new-contact-name').value = '';
+      document.getElementById('new-contact-phone').value = '';
+      document.getElementById('new-contact-address').value = '';
+
+      renderContactsList();
+      toggleAddContactForm(false);
+    }
+
+    function renderProfileView() {
+      document.getElementById('disp-name').innerText = okuProfile.name;
+      document.getElementById('disp-age-gender').innerText = `${okuProfile.age} years • ${okuProfile.gender}`;
+      document.getElementById('disp-avatar').innerText = okuProfile.gender === 'Female' ? '👧🏻' : '👦🏻';
+      document.getElementById('disp-helper-note').innerText = okuProfile.helperNote;
+      document.getElementById('disp-disability').innerText = okuProfile.disability;
+      document.getElementById('disp-oku-no').innerText = okuProfile.okuNo;
+      document.getElementById('disp-blood').innerText = okuProfile.bloodType;
+      document.getElementById('disp-difficulties').innerText = okuProfile.difficulties;
+      document.getElementById('disp-calms').innerText = okuProfile.calms;
+      document.getElementById('disp-understands').innerText = okuProfile.understands;
+      document.getElementById('disp-address').innerText = okuProfile.address;
+      emergencyContacts[0].address = okuProfile.address;
+      renderContactsList();
+    }
+
+    function openEditProfileForm() {
+      document.getElementById('profile-save-msg').style.display = 'none';
+      document.getElementById('edit-name').value = okuProfile.name;
+      document.getElementById('edit-age').value = okuProfile.age;
+      document.getElementById('edit-gender').value = okuProfile.gender;
+      document.getElementById('edit-address').value = okuProfile.address;
+      document.getElementById('edit-disability').value = okuProfile.disability;
+      document.getElementById('edit-oku-no').value = okuProfile.okuNo;
+      document.getElementById('edit-blood').value = okuProfile.bloodType;
+      document.getElementById('edit-helper-note').value = okuProfile.helperNote;
+      document.getElementById('edit-difficulties').value = okuProfile.difficulties;
+      document.getElementById('edit-calms').value = okuProfile.calms;
+      document.getElementById('edit-understands').value = okuProfile.understands;
+
+      document.getElementById('profile-view-section').style.display = 'none';
+      document.getElementById('profile-edit-section').style.display = 'block';
+      window.scrollTo(0, 0);
+    }
+
+    function saveProfileChanges() {
+      const newName = document.getElementById('edit-name').value.trim();
+      if (!newName) {
+        alert('Sila masukkan nama penuh pengguna OKU.');
+        return;
+      }
+
+      okuProfile.name = newName;
+      okuProfile.age = document.getElementById('edit-age').value.trim() || '12';
+      okuProfile.gender = document.getElementById('edit-gender').value;
+      okuProfile.address = document.getElementById('edit-address').value.trim();
+      okuProfile.disability = document.getElementById('edit-disability').value.trim();
+      okuProfile.okuNo = document.getElementById('edit-oku-no').value.trim();
+      okuProfile.bloodType = document.getElementById('edit-blood').value;
+      okuProfile.helperNote = document.getElementById('edit-helper-note').value.trim();
+      okuProfile.difficulties = document.getElementById('edit-difficulties').value.trim();
+      okuProfile.calms = document.getElementById('edit-calms').value.trim();
+      okuProfile.understands = document.getElementById('edit-understands').value.trim();
+
+      renderProfileView();
+
+      const firstName = okuProfile.name.split(' ')[0];
+      document.getElementById('menu-greeting').innerText = `Hello, ${firstName}`;
+
+      document.getElementById('profile-edit-section').style.display = 'none';
+      document.getElementById('profile-view-section').style.display = 'block';
+      document.getElementById('profile-save-msg').style.display = 'block';
+      window.scrollTo(0, 0);
+    }
+
+    function cancelEditProfile() {
+      document.getElementById('profile-edit-section').style.display = 'none';
+      document.getElementById('profile-view-section').style.display = 'block';
+      window.scrollTo(0, 0);
+    }
+
+    function loginUser() {
+      const enteredUser = document.getElementById('username').value.trim();
+      const enteredPass = document.getElementById('password').value.trim();
+      const errorBox = document.getElementById('login-error');
+
+      if (enteredUser !== USER_ACCOUNT.username || enteredPass !== USER_ACCOUNT.password) {
+        errorBox.style.display = 'block';
+        errorBox.innerText = '⚠️ Salah username atau password. Sila semak semula.';
+        return;
+      }
+
+      errorBox.style.display = 'none';
+      const firstName = okuProfile.name.split(' ')[0];
+
+      document.getElementById('active-role-badge').innerText = '👤 User Account — adam_oku';
+      document.getElementById('active-role-badge').style.background = '#E6F4F1';
+      document.getElementById('active-role-badge').style.color = '#0F6E66';
+      document.getElementById('menu-greeting').innerText = `Hello, ${firstName}`;
+      document.getElementById('menu-subgreeting').innerText = isBM ? 'Apa yang anda perlukan?' : 'What do you need?';
+      document.getElementById('btn-edit-profile').style.display = 'block';
+      document.getElementById('btn-add-contact').style.display = 'block';
+
+      goToPage('page-menu');
+    }
+
+    function logoutUser() {
+      document.getElementById('username').value = '';
+      document.getElementById('password').value = '';
+      document.getElementById('login-error').style.display = 'none';
+      goToPage('page-login');
+    }
+
+    function loginAsHelper() {
+      const badge = document.getElementById('active-role-badge');
+      badge.innerText = '🚑 First Responder / Helper View';
+      badge.style.background = '#FEF3C7';
+      badge.style.color = '#92400E';
+      document.getElementById('menu-greeting').innerText = `Assisting: ${okuProfile.name}`;
+      document.getElementById('menu-subgreeting').innerText = isBM ? 'Pilih maklumat untuk membantu:' : 'Select info needed to help this person:';
+      document.getElementById('btn-edit-profile').style.display = 'none';
+      document.getElementById('btn-add-contact').style.display = 'none';
+      goToPage('page-menu');
+    }
+
+    function goToPage(pageId) {
+      if (pageId === 'page-profile') {
+        document.getElementById('profile-edit-section').style.display = 'none';
+        document.getElementById('profile-view-section').style.display = 'block';
+        document.getElementById('profile-save-msg').style.display = 'none';
+      }
+      if (pageId === 'page-contact') {
+        toggleAddContactForm(false);
+      }
+
+      document.querySelectorAll('.page').forEach(page => {
+        page.classList.remove('active');
+      });
+      const target = document.getElementById(pageId);
+      if (target) {
+        target.classList.add('active');
+        window.scrollTo(0, 0);
+      }
+    }
+
+    const TRANSLATIONS = {
+      en: {
+        logout: 'Log out',
+        backMenu: '< Menu',
+        menuSub: 'What do you need?',
+        menuProfile: 'Profile',
+        menuProfileSub: 'Personal & OKU card details',
+        menuContact: 'Emergency contact',
+        menuContactSub: 'Call guardian or family',
+        menuMedical: 'Medical alert',
+        menuMedicalSub: 'Conditions, allergies & CPR',
+        menuLocation: 'Location',
+        menuLocationSub: 'Nearest hospital & live GPS',
+        menuComm: 'Communication help',
+        menuCommSub: 'AI Voice-to-Sign Avatar & board',
+        call999: 'Call 999',
+        alertCaregiver: 'Alert caregiver',
+        keyHelperTitle: '⚠️ Key info for helpers',
+        lblDisability: 'Type of disability',
+        lblOkuNo: 'OKU card no.',
+        lblBlood: 'Blood type',
+        lblDiff: 'Difficulties',
+        lblCalms: 'What calms them',
+        lblUnderstands: 'Understands',
+        lblAddress: 'Address',
+        editProfileBtn: '✏️ Edit profile',
+        contactTitle: 'Emergency contact',
+        contactSub: 'Tap a number to call straight away.',
+        addContactBtn: '+ Add another contact (doctor, teacher, NGO)',
+        showPersonTitle: 'Show this to the person',
+        showPersonSub: 'Speak or tap a phrase. AI Avatar signs it automatically.',
+        msgOnScreenLabel: 'MESSAGE ON SCREEN',
+        speakToSignBtn: '🎤 Speak (EN)',
+        readAloudBtn: '🔊 Read Aloud',
+        bimOutputTitle: '🤖 AI Sign Language Avatar (BIM)',
+        personTapLabel: 'The person can tap or point:',
+        replyYes: '✅ YES',
+        replyNo: '❌ NO',
+        replyHurts: '🤕 IT HURTS',
+        replyMed: '💊 I NEED MEDICINE',
+        bodyPartTitle: '👇 Tap where it hurts:',
+        bpHead: '🧠 Head',
+        bpChest: '🫀 Chest',
+        bpStomach: '🤢 Stomach',
+        bpLimb: '🦴 Arm / Leg',
+        callIntanBtn: '📞 Call Intan (011-2894 0166)',
+        medTitle: 'Medical alert',
+        medSub: 'Read this first in a medical emergency.',
+        locTitle: 'Nearest help',
+        locSub: 'Hospitals and clinics close to you.',
+        shareLocBtn: '📤 Share my location with caregiver'
+      },
+      bm: {
+        logout: 'Log keluar',
+        backMenu: '< Menu Utama',
+        menuSub: 'Apa yang anda perlukan?',
+        menuProfile: 'Profil OKU',
+        menuProfileSub: 'Maklumat peribadi & kad OKU',
+        menuContact: 'Kenalan kecemasan',
+        menuContactSub: 'Hubungi penjaga atau keluarga',
+        menuMedical: 'Amaran perubatan',
+        menuMedicalSub: 'Penyakit, alahan & panduan CPR',
+        menuLocation: 'Lokasi bantuan',
+        menuLocationSub: 'Hospital terdekat & GPS langsung',
+        menuComm: 'Bantuan komunikasi',
+        menuCommSub: 'Avatar Isyarat AI & papan teks',
+        call999: 'Hubungi 999',
+        alertCaregiver: 'Hantar amaran kepada penjaga',
+        keyHelperTitle: '⚠️ Maklumat penting untuk penyelamat',
+        lblDisability: 'Kategori OKU',
+        lblOkuNo: 'No. Kad OKU',
+        lblBlood: 'Jenis darah',
+        lblDiff: 'Kesukaran / Pencetus',
+        lblCalms: 'Cara menenangkan',
+        lblUnderstands: 'Cara difahami',
+        lblAddress: 'Alamat',
+        editProfileBtn: '✏️ Sunting profil',
+        contactTitle: 'Kenalan kecemasan',
+        contactSub: 'Tekan nombor untuk terus membuat panggilan.',
+        addContactBtn: '+ Tambah kenalan lain (doktor, guru, NGO)',
+        showPersonTitle: 'Tunjukkan skrin ini kepada OKU',
+        showPersonSub: 'Bercakap atau tekan ayat. Avatar AI akan berisyarat automatik.',
+        msgOnScreenLabel: 'MESEJ DI SKRIN',
+        speakToSignBtn: '🎤 Bercakap (BM)',
+        readAloudBtn: '🔊 Baca dengan Suara',
+        bimOutputTitle: '🤖 Avatar Bahasa Isyarat AI (BIM)',
+        personTapLabel: 'Pengguna OKU boleh tekan atau tunjuk:',
+        replyYes: '✅ YA',
+        replyNo: '❌ TIDAK',
+        replyHurts: '🤕 SAKIT',
+        replyMed: '💊 PERLU UBAT',
+        bodyPartTitle: '👇 Tekan bahagian yang sakit:',
+        bpHead: '🧠 Kepala',
+        bpChest: '🫀 Dada',
+        bpStomach: '🤢 Perut',
+        bpLimb: '🦴 Tangan / Kaki',
+        callIntanBtn: '📞 Hubungi Intan (011-2894 0166)',
+        medTitle: 'Amaran perubatan',
+        medSub: 'Baca maklumat ini dahulu semasa kecemasan.',
+        locTitle: 'Bantuan perubatan terdekat',
+        locSub: 'Hospital dan klinik berhampiran anda.',
+        shareLocBtn: '📤 Kongsi lokasi saya dengan penjaga'
+      }
+    };
+
+    function toggleLanguage() {
+      isBM = !isBM;
+      const lang = isBM ? 'bm' : 'en';
+
+      document.querySelectorAll('.lang-btn').forEach(btn => {
+        btn.innerText = isBM ? 'EN | BM' : 'BM | EN';
+        btn.style.background = isBM ? '#E6F4F1' : '#FFFFFF';
+      });
+
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (TRANSLATIONS[lang][key]) {
+          el.innerText = TRANSLATIONS[lang][key];
+        }
+      });
+
+      renderQuickPhrases();
+    }
+
+    renderProfileView();
+    renderQuickPhrases();
+    startAvatarEngine();
+  </script>
+</body>
+</html>
